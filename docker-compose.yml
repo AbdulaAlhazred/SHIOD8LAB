@@ -1,0 +1,23 @@
+# Версия синтаксиса docker-compose
+version: "3.9"
+
+# Определение сервисов (контейнеров), которые будут запускаться
+services:
+  dbpost:  # Имя сервиса (может быть любое удобное)
+    image: postgres:latest  # Используемый образ PostgreSQL (берется последний стабильный тег)
+    
+    # Настройка переменных окружения для контейнера
+    environment:
+      POSTGRES_DB: dbdepartments       # Имя создаваемой базы данных внутри контейнера
+      POSTGRES_USER: usrdepartments    # Имя пользователя PostgreSQL
+      POSTGRES_PASSWORD: passdepartments  # Пароль пользователя PostgreSQL
+
+    # Присоединение тома/файла для инициализации базы данных
+    volumes:
+      - ./init_scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # Локальный файл init.sql будет автоматически выполнен при первом запуске контейнера
+      # Путь внутри контейнера /docker-entrypoint-initdb.d/ – стандартный для инициализации Postgres
+
+    # Проброс портов контейнера на хост-машину
+    ports:
+      - 5432:5432  # Формат "хост:контейнер", чтобы подключаться к базе снаружи
